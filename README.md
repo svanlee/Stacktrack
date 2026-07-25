@@ -1,17 +1,45 @@
 # Stacktrack
 
-AI-powered precious metals and coin intelligence app — scan, value,
-and track your stack from your phone.
+AI-powered precious metals and coin intelligence platform — scan, value,
+and track your stack.
 
-## Features
+This repo now has two things in it:
+
+1. **`index.html`** — the original single-file HTML/JS app (zero backend,
+   localStorage, calls Claude Vision directly from the browser). Still
+   fully working standalone; open it in any modern browser or host it on
+   GitHub Pages / Netlify. Untouched by the backend work below.
+2. **`stacktrack/`** — a new Python backend (FastAPI + SQLite) being built
+   out per `docs/roadmap.md`, reusing the melt/premium/purity logic from
+   `preciousmetal_coin_calc` instead of duplicating it. See
+   `docs/architecture.md` for the current scope and what's still deferred.
+
+## Features (index.html, deployed today)
 - AI coin scanner (Claude Vision) — ID, grade, melt value, retail range
 - Live spot price tracking (gold, silver, platinum)
 - Portfolio tracker with cost basis and P&L
 - Coin collection registry with photo storage
-- Flip tracker for buy/sell tracking
-- Single HTML file, zero dependencies, works offline once loaded
+- Sell/flip tracker for buy/sell tracking
 
-## Deploy
+## Backend quick start
+
+Requires a sibling checkout of `svanlee/PreciousMetal_Coin_Calc` (the
+`preciousmetal_coin_calc` package isn't published to PyPI yet):
+
+```bash
+git clone https://github.com/svanlee/PreciousMetal_Coin_Calc
+git clone https://github.com/svanlee/Stacktrack
+cd Stacktrack
+pip install -r requirements.txt
+pytest
+uvicorn stacktrack.app:app --reload
+```
+
+`GET /spot-prices`, `POST /melt`, and CRUD endpoints for `/portfolio`,
+`/collection`, `/transactions` are available once the server is running —
+see `stacktrack/api/routes.py`.
+
+## Deploy the standalone app
 Open `index.html` in any modern browser, or host on GitHub Pages /
 Netlify for mobile access via "Add to Home Screen."
 
