@@ -7,3 +7,5 @@ venv/
 build/
 dist/
 *.db
+*.spec
+.pkg-venv/

@@ -44,4 +44,13 @@ summary, holdings, melt calculator, sale history). The API itself is at
 Open `index.html` in any modern browser, or host on GitHub Pages /
 Netlify for mobile access via "Add to Home Screen."
 
+## Standalone executable
+
+`packaging/` builds the backend + dashboard into a single double-click
+executable (no Python install needed) via PyInstaller. PyInstaller doesn't
+cross-compile, so each script must run on its target OS -- see
+`packaging/README.md` for what's actually been built/tested vs. what
+still needs a Windows/macOS machine to build, plus code-signing notes for
+distribution.
+
 Built and maintained by [Scott Van Leeuwen](https://github.com/svanlee).
