@@ -37,9 +37,24 @@ def client(monkeypatch):
     app.dependency_overrides.clear()
 
 
-def test_root(client):
+def test_root_serves_dashboard_html(client):
     resp = client.get("/")
     assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+
+
+def test_health(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "ok"
+
+
+def test_list_coins(client):
+    resp = client.get("/coins")
+    assert resp.status_code == 200
+    keys = {c["key"] for c in resp.json()}
+    assert "american_silver_eagle" in keys
+    assert "morgan_dollar" in keys
 
 
 def test_spot_prices_populates_from_source(client):

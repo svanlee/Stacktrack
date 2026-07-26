@@ -20,12 +20,12 @@
 - Coin recognition (Claude Vision)
 - Fake listing detection
 
-## Phase 4 — Dashboard & alerts (upcoming)
+## Phase 4 — Dashboard & alerts (partial ✅ this pass, rest upcoming)
 
-- Streamlit dashboard
-- Historical charts
-- Discord / Telegram / email / SMS alerts
-- Mobile support
+- ✅ Dashboard UI (static single-page app served at `/`: spot ticker, portfolio summary, holdings CRUD, melt calculator, sale history)
+- ⬜ Historical charts
+- ⬜ Discord / Telegram / email / SMS alerts
+- ⬜ Mobile support
 
 ## Phase 5 — Platform (upcoming)
 

@@ -74,3 +74,11 @@ class MeltRequest(BaseModel):
 class MeltResponse(BaseModel):
     melt_value: float
     spot_price_used: float
+
+
+class CoinOut(BaseModel):
+    key: str
+    name: str
+    metal: str
+    pure_troy_oz: float
+    purity: float

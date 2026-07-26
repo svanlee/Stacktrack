@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stacktrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Public+Sans:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --graphite:#1A1D23; --slate:#242932; --slate-2:#2E343F;
+    --pad:#EFEBDD; --ink:#22262E;
+    --highlight:#F2E85C; --teal:#3FB8A0; --sky:#8FB3DE; --warn:#E8875A;
+    --dim:rgba(239,235,221,.60); --hair:rgba(239,235,221,.14); --r:3px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0 0 90px;background:var(--graphite);color:var(--pad);
+    font-family:"Public Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  header{padding:32px 0 18px}
+  .wordmark{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6.5vw,42px);
+    letter-spacing:-.02em;line-height:.95;margin:0;text-transform:uppercase}
+  .wordmark em{font-style:normal;position:relative;z-index:1}
+  .wordmark em::after{content:"";position:absolute;left:-4px;right:-6px;top:22%;bottom:6%;background:var(--highlight);
+    z-index:-1;clip-path:polygon(1% 12%,99% 0%,100% 88%,0% 100%);opacity:.9}
+  .tagline{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--dim);margin:11px 0 0}
+
+  .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(239,235,221,.45);margin:26px 0 11px;display:flex;align-items:center;gap:12px}
+  .lbl::after{content:"";flex:1;height:1px;background:var(--hair)}
+
+  .ticker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--slate);
+    border:1px solid var(--hair);border-radius:var(--r);padding:14px 16px}
+  .tick{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:baseline}
+  .tick b{font-family:"Archivo Black",sans-serif;font-size:16px;color:var(--pad);letter-spacing:-.01em}
+  .tick .ratio{margin-left:auto}
+  .btn{font-family:"Public Sans",sans-serif;font-weight:800;font-size:13px;border:none;border-radius:var(--r);
+    padding:9px 14px;cursor:pointer;background:var(--highlight);color:var(--ink)}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.45;cursor:wait}
+  .ghost{background:transparent;color:var(--pad);border:1px solid rgba(239,235,221,.28);
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+    padding:9px 12px;border-radius:var(--r);cursor:pointer}
+  .ghost:hover{border-color:var(--highlight);color:var(--highlight)}
+
+  .reading{background:var(--pad);color:var(--ink);border-radius:var(--r);padding:20px;margin-top:6px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(180,201,228,.45) 27px 28px)}
+  .band{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .band .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5A616E}
+  .band .v{font-family:"Archivo Black",sans-serif;font-size:clamp(16px,3.6vw,22px);letter-spacing:-.02em;margin-top:3px}
+  .band .hi .v{position:relative;z-index:1;display:inline-block}
+  .band .hi .v::after{content:"";position:absolute;left:-5px;right:-5px;top:26%;bottom:8%;background:var(--highlight);
+    z-index:-1;clip-path:polygon(1% 10%,99% 0%,100% 90%,0% 100%)}
+  .pos{color:#1c8a6f} .neg{color:#b5502a}
+
+  .breakdown{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .metalchip{font-family:"IBM Plex Mono",monospace;font-size:11.5px;padding:6px 10px;border-radius:2px;
+    background:#12151A;border:1px solid var(--hair);color:rgba(239,235,221,.75)}
+  .metalchip b{color:var(--highlight)}
+
+  .card{background:var(--slate);border:1px solid var(--hair);border-radius:var(--r);padding:16px;margin-top:8px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+  .row:last-child{border-bottom:none}
+  .row-title{font-size:14px;color:var(--pad)}
+  .row-meta{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:rgba(239,235,221,.45);
+    letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+  .row-price{font-family:"Archivo Black",sans-serif;font-size:16px;white-space:nowrap}
+  .xbtn{background:transparent;border:1px solid rgba(239,235,221,.2);color:rgba(239,235,221,.5);
+    border-radius:2px;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1;flex:0 0 auto}
+  .xbtn:hover{border-color:var(--warn);color:var(--warn)}
+
+  form.inline{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  form.inline input, form.inline select{background:#12151A;border:1px solid rgba(239,235,221,.16);color:var(--pad);
+    border-radius:var(--r);padding:9px 10px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;flex:1 1 120px;min-width:0}
+  form.inline input[type=number]{flex:0 1 90px}
+  form.inline input[type=date]{flex:0 1 140px}
+  form.inline .wide{flex:2 1 200px}
+
+  .empty{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:rgba(239,235,221,.4);padding:14px 0}
+  .status{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim)}
+  @media (max-width:640px){.band{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="wordmark">Stack<em>track</em></h1>
+    <p class="tagline">Live spot · melt value · portfolio</p>
+  </header>
+
+  <div class="lbl">Market</div>
+  <div class="ticker" id="ticker"><span class="status">Loading prices…</span></div>
+
+  <div class="lbl">Portfolio</div>
+  <div class="reading" id="summary"><span class="status" style="color:#5A616E">Loading…</span></div>
+  <div class="breakdown" id="breakdown"></div>
+
+  <div class="lbl">Holdings</div>
+  <div class="card">
+    <div id="holdings"><div class="empty">Loading…</div></div>
+    <form class="inline" id="addHoldingForm">
+      <select name="metal" required>
+        <option value="ag">Silver</option><option value="au">Gold</option>
+        <option value="pt">Platinum</option><option value="pd">Palladium</option>
+      </select>
+      <select name="coin" class="wide" id="holdingCoin"><option value="">Custom…</option></select>
+      <input class="wide" name="name" placeholder="Name" required>
+      <input type="number" step="any" name="ozt" placeholder="Troy oz" required>
+      <input type="number" step="any" name="purity" placeholder="Purity (0-1)" required>
+      <input type="number" name="qty" placeholder="Qty" value="1" min="1">
+      <input type="number" step="any" name="cost" placeholder="Cost ea $" value="0">
+      <input type="date" name="date" required>
+      <button class="btn" type="submit">Add holding</button>
+    </form>
+  </div>
+
+  <div class="lbl">Melt calculator</div>
+  <div class="card">
+    <form class="inline" id="meltForm">
+      <select class="wide" name="coin_key" id="meltCoin" required></select>
+      <input type="number" name="qty" placeholder="Qty" value="1" min="1">
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    <div id="meltResult" class="status" style="margin-top:10px"></div>
+  </div>
+
+  <div class="lbl">Sale history</div>
+  <div class="card">
+    <div id="transactions"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:Number(n)<100?2:0});
+const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const METAL_LABEL={ag:"Silver",au:"Gold",pt:"Platinum",pd:"Palladium"};
+// /coins (preciousmetal_coin_calc) uses full metal names, not the ag/au/pt/pd
+// codes the rest of this app's DB schema uses -- keep the two mappings separate.
+const METAL_FULL_LABEL={silver:"Silver",gold:"Gold",platinum:"Platinum",palladium:"Palladium"};
+const METAL_FULL_TO_CODE={silver:"ag",gold:"au",platinum:"pt",palladium:"pd"};
+
+let prices={}, coins=[], holdings=[];
+
+async function api(path,opts){
+  const res=await fetch(path,opts);
+  if(!res.ok) throw new Error(`${path} -> ${res.status}`);
+  return res.status===204?null:res.json();
+}
+
+async function loadPrices(){
+  $("ticker").innerHTML='<span class="status">Loading prices…</span>';
+  try{
+    const rows=await api("/spot-prices");
+    prices={}; rows.forEach(r=>prices[r.metal]=r.price);
+    const ratio=(prices.au&&prices.ag)?(prices.au/prices.ag).toFixed(1)+":1":"—";
+    $("ticker").innerHTML=["ag","au","pt","pd"].map(m=>
+      `<span class="tick">${METAL_LABEL[m]} <b>${prices[m]?money(prices[m]):"—"}</b></span>`
+    ).join("") + `<span class="tick ratio">Au:Ag <b>${ratio}</b></span>
+     <button class="ghost" id="refreshBtn">Refresh</button>`;
+    $("refreshBtn").addEventListener("click",()=>{loadPrices();renderHoldings();});
+  }catch(e){
+    $("ticker").innerHTML=`<span class="status">Couldn't load live prices (${esc(e.message)}).</span>`;
+  }
+}
+
+async function loadCoins(){
+  coins=await api("/coins");
+  const opts=coins.map(c=>`<option value="${c.key}">${esc(c.name)} (${METAL_FULL_LABEL[c.metal]})</option>`).join("");
+  $("holdingCoin").innerHTML='<option value="">Custom…</option>'+opts;
+  $("meltCoin").innerHTML=opts;
+}
+
+$("holdingCoin").addEventListener("change",e=>{
+  const coin=coins.find(c=>c.key===e.target.value);
+  const form=$("addHoldingForm");
+  if(coin){
+    form.metal.value=METAL_FULL_TO_CODE[coin.metal];
+    form.name.value=coin.name;
+    form.ozt.value=coin.pure_troy_oz;
+    form.purity.value=coin.purity;
+  }
+});
+
+function renderHoldings(){
+  if(!holdings.length){ $("holdings").innerHTML='<div class="empty">No holdings yet -- add one below.</div>'; renderSummary(); return; }
+  let totalMelt=0, totalCost=0; const bd={ag:0,au:0,pt:0,pd:0};
+  $("holdings").innerHTML=holdings.map(h=>{
+    const spot=prices[h.metal]||0;
+    const melt=h.ozt*h.purity*h.qty*spot;
+    const cost=h.cost*h.qty;
+    totalMelt+=melt; totalCost+=cost; bd[h.metal]=(bd[h.metal]||0)+melt;
+    return `<div class="row">
+      <div>
+        <div class="row-title">${esc(h.name)} ×${h.qty}</div>
+        <div class="row-meta">${METAL_LABEL[h.metal]} · ${h.ozt} ozt · ${(h.purity*100).toFixed(1)}% · ${esc(h.date)}</div>
+      </div>
+      <div class="row-price">${money(melt)}</div>
+      <button class="xbtn" data-del="${h.id}" title="Remove">×</button>
+    </div>`;
+  }).join("");
+  $("holdings").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{
+    await api(`/portfolio/${b.dataset.del}`,{method:"DELETE"});
+    holdings=holdings.filter(h=>String(h.id)!==b.dataset.del);
+    renderHoldings();
+  }));
+  renderSummary(totalMelt,totalCost,bd);
+}
+
+function renderSummary(totalMelt=0,totalCost=0,bd={}){
+  const pl=totalMelt-totalCost, pct=totalCost?(pl/totalCost*100):0;
+  $("summary").innerHTML=`<div class="band">
+    <div><div class="k">Total melt</div><div class="v">${money(totalMelt)}</div></div>
+    <div><div class="k">Cost basis</div><div class="v">${money(totalCost)}</div></div>
+    <div class="hi"><div class="k">P&amp;L</div><div class="v ${pl>=0?'pos':'neg'}">${pl>=0?'+':''}${money(pl)}</div></div>
+    <div><div class="k">P&amp;L %</div><div class="v ${pl>=0?'pos':'neg'}">${pl>=0?'+':''}${pct.toFixed(1)}%</div></div>
+  </div>`;
+  $("breakdown").innerHTML=Object.entries(bd).filter(([,v])=>v>0)
+    .map(([m,v])=>`<span class="metalchip">${METAL_LABEL[m]} <b>${money(v)}</b></span>`).join("");
+}
+
+$("addHoldingForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const payload={
+    metal:f.get("metal"), name:f.get("name"), ozt:parseFloat(f.get("ozt")),
+    purity:parseFloat(f.get("purity")), qty:parseInt(f.get("qty"))||1,
+    cost:parseFloat(f.get("cost"))||0, date:f.get("date"), notes:""
+  };
+  const created=await api("/portfolio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  holdings.push(created);
+  e.target.reset(); $("holdingCoin").value="";
+  renderHoldings();
+});
+
+$("meltForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  $("meltResult").textContent="Calculating…";
+  try{
+    const result=await api("/melt",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({coin_key:f.get("coin_key"),qty:parseInt(f.get("qty"))||1})});
+    $("meltResult").innerHTML=`Melt value: <b style="color:var(--highlight)">${money(result.melt_value)}</b> at spot ${money(result.spot_price_used)}`;
+  }catch(err){ $("meltResult").textContent="Couldn't calculate: "+err.message; }
+});
+
+async function loadTransactions(){
+  const txns=await api("/transactions");
+  if(!txns.length){ $("transactions").innerHTML='<div class="empty">No sales recorded yet.</div>'; return; }
+  $("transactions").innerHTML=txns.map(t=>{
+    const bought=t.buy*t.qty, sold=t.sell!=null?t.sell*t.qty:null, pl=sold!=null?sold-bought:null;
+    return `<div class="row">
+      <div><div class="row-title">${esc(t.name)} ×${t.qty}</div>
+      <div class="row-meta">${METAL_LABEL[t.metal]} · bought ${money(bought)} · ${esc(t.date)}</div></div>
+      <div class="row-price ${pl==null?'':(pl>=0?'pos':'neg')}">${sold!=null?money(sold):"—"}</div>
+    </div>`;
+  }).join("");
+}
+
+(async function init(){
+  await loadPrices();
+  await loadCoins();
+  try{ holdings=await api("/portfolio"); }catch(e){ holdings=[]; }
+  renderHoldings();
+  await loadTransactions();
+})();
+</script>
+</body>
+</html>

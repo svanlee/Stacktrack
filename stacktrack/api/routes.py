@@ -33,6 +33,14 @@ def _is_stale(row: SpotPrice | None) -> bool:
     return age > settings.spot_price_cache_seconds
 
 
+@router.get("/coins", response_model=list[schemas.CoinOut])
+def list_coins():
+    return [
+        schemas.CoinOut(key=key, name=coin.name, metal=coin.metal, pure_troy_oz=coin.pure_troy_oz, purity=coin.purity)
+        for key, coin in sorted(COIN_REFERENCE.items(), key=lambda kv: kv[1].name)
+    ]
+
+
 @router.get("/spot-prices", response_model=list[schemas.SpotPriceOut])
 def get_spot_prices(session: Session = Depends(get_session)):
     latest = _latest_prices(session)

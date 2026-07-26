@@ -35,9 +35,10 @@ pytest
 uvicorn stacktrack.app:app --reload
 ```
 
-`GET /spot-prices`, `POST /melt`, and CRUD endpoints for `/portfolio`,
-`/collection`, `/transactions` are available once the server is running —
-see `stacktrack/api/routes.py`.
+Open `http://localhost:8000/` for the dashboard (spot ticker, portfolio
+summary, holdings, melt calculator, sale history). The API itself is at
+`GET /spot-prices`, `POST /melt`, `GET /coins`, and CRUD endpoints for
+`/portfolio`, `/collection`, `/transactions` — see `stacktrack/api/routes.py`.
 
 ## Deploy the standalone app
 Open `index.html` in any modern browser, or host on GitHub Pages /
