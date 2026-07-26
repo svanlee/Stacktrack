@@ -7,7 +7,7 @@ name = "stacktrack"
 version = "0.1.0"
 description = "AI-powered precious metals intelligence platform."
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 requires-python = ">=3.10"
 authors = [{ name = "Scott Van Leeuwen" }]
 dependencies = [
